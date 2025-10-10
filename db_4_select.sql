@@ -24,8 +24,26 @@ WHERE RTRIM(LTRIM(name)) NOT LIKE '% %'
 
 -- 2.5 Названия треков, которые содержат слово "мой" или "my"
 
+SELECT name FROM track /* Имя трека из таблицы треков */
+WHERE name ILIKE 'my %' /* Где слово в начале строки */
+OR name ILIKE '% my' /* Где слово в конце строки */
+OR name ILIKE '% my %' /* Где слово в середине строки */
+OR name ILIKE 'my' /* Где название трека состоит из одного искомого слова */
+OR name ILIKE 'мой %' /* Где слово в начале строки */
+OR name ILIKE '% мой' /* Где слово в конце строки */
+OR name ILIKE '% мой #' /* Где слово в середине строки */
+OR name ILIKE 'мой' /* Где название трека состоит из одного искомого слова */
+;
+
+-- Решение задачи 2.5 с использованием массивов
 SELECT name FROM track
-WHERE lower(name) LIKE '%my%' or lower(name) LIKE '%мой%';
+WHERE string_to_array(lower(name), ' ') && ARRAY['мой', 'my']; 
+
+/*
+-- Решение задачи 2.5 с использованием регулярных выражений POSIX
+SELECT name FROM track
+WHERE name ~* 'my';
+*/
 
 -- Задание 3
 
@@ -51,10 +69,11 @@ GROUP BY album.name
 -- 3.4 Все исполнители, которые не выпустили альбомы в 2020 году
 
 SELECT performer.name FROM performer
+WHERE performer.name NOT IN
+(SELECT performer.name FROM performer
 JOIN album_performer ON performer.performer_id = album_performer.performer_id
 JOIN album ON album_performer.album_id = album.album_id
-WHERE album.year <> 2020
-GROUP BY performer.performer_id;
+WHERE album.year = 2020);
 
 -- 3.5 Названия сборников, в которых присутствует конкретный исполнитель - Луи Армстронг
 
